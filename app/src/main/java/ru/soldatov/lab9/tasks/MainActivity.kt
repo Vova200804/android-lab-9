@@ -16,14 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import java.time.LocalDate
 
 private val colors = lightColorScheme(
     primary = Color(0xFF126453),
@@ -58,10 +56,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TasksApp(model: TasksViewModel) {
-    val agenda by model.agenda.collectAsStateWithLifecycle()
+    val agenda = model.agenda.collectAsStateWithLifecycle().value
     val draft = model.draft
     val details = model.details
-    val day = agenda
     BackHandler(enabled = details != null || draft != null, onBack = model::back)
     when {
         draft != null -> TaskEditor(
@@ -70,10 +67,10 @@ private fun TasksApp(model: TasksViewModel) {
         details != null -> TaskDetails(
             details, model.busy, { model.changeDraft(details) }, model::delete, model::back
         )
-        day != null -> AgendaScreen(
-            day, model::select, model::step, model::sortBy, model::open,
+        agenda != null -> AgendaScreen(
+            agenda, model::select, model::step, model::sortBy, model::open,
             onCreate = {
-                model.changeDraft(Task(epochDay = day.settings.day.toEpochDay(), minuteOfDay = 9 * 60))
+                model.changeDraft(Task(epochDay = agenda.settings.day.toEpochDay(), minuteOfDay = 9 * 60))
             },
         )
         else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

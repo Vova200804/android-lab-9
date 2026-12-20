@@ -36,18 +36,14 @@ enum class SortOrder(val label: String) {
     NAME("По алфавиту"),
 }
 
-fun List<Task>.orderedBy(order: SortOrder): List<Task> {
-    val chronological = compareBy<Task>({ it.epochDay }, { it.minuteOfDay })
-    val comparator = when (order) {
-        SortOrder.EARLIEST -> chronological
-        SortOrder.LATEST -> chronological.reversed()
-        SortOrder.NAME -> {
-            // SQLite NOCASE не учитывает регистр кириллицы и порядок букв Е и Ё.
-            val alphabet = Collator.getInstance(russian).apply { strength = Collator.SECONDARY }
-            Comparator<Task> { a, b -> alphabet.compare(a.title, b.title) }.then(chronological)
-        }
+// Room уже вернул задачи одного дня по времени и id. При равных ключах сохраняем порядок.
+fun List<Task>.forDisplay(order: SortOrder): List<Task> = when (order) {
+    SortOrder.EARLIEST -> this
+    SortOrder.LATEST -> sortedByDescending { it.minuteOfDay }
+    SortOrder.NAME -> {
+        val alphabet = Collator.getInstance(russian).apply { strength = Collator.SECONDARY }
+        sortedWith { a, b -> alphabet.compare(a.title, b.title) }
     }
-    return sortedWith(comparator.thenBy { it.id })
 }
 
 fun countLabel(count: Int): String {

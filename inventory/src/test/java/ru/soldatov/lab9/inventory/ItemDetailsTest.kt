@@ -3,11 +3,9 @@ package ru.soldatov.lab9.inventory
 import org.junit.Assert.*
 import org.junit.Test
 import ru.soldatov.lab9.inventory.data.Item
-import ru.soldatov.lab9.inventory.data.total
 import ru.soldatov.lab9.inventory.ui.ItemDetails
 import ru.soldatov.lab9.inventory.ui.ItemDetailsUiState
 import ru.soldatov.lab9.inventory.ui.toItemDetails
-import java.math.BigDecimal
 
 class ItemDetailsTest {
     private val draft = ItemDetails(4, " Книга ", "304,99", "2")
@@ -37,9 +35,9 @@ class ItemDetailsTest {
     }
 
     @Test
-    fun calculatedTotalUsesDecimalArithmetic() {
-        val item = draft.copy(price = "0,10", quantity = "3").toItem()!!
-        assertEquals(0, item.total.compareTo(BigDecimal("0.30")))
+    fun rejectsPricesThatWouldLosePrecisionInRoom() {
+        assertNull(draft.copy(price = "9007199254740993.01").toItem())
+        assertEquals(Item(4, "Книга", 0.01, 2), draft.copy(price = "0,01").toItem())
     }
 
     @Test

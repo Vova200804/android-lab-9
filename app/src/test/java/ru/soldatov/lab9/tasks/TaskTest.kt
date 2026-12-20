@@ -9,18 +9,19 @@ class TaskTest {
     private val tomorrow = Task(3, 20012, 0, "Автобус", "К вокзалу")
 
     @Test
-    fun chronologicalOrderIncludesDateAndTime() {
-        val tasks = listOf(evening, tomorrow, morning)
-        assertEquals(listOf(morning, evening, tomorrow), tasks.orderedBy(SortOrder.EARLIEST))
-        assertEquals(listOf(tomorrow, evening, morning), tasks.orderedBy(SortOrder.LATEST))
+    fun keepsRoomOrderAndBreaksTimeTiesById() {
+        val other = evening.copy(id = 3)
+        val tasks = listOf(morning, evening, other)
+        assertSame(tasks, tasks.forDisplay(SortOrder.EARLIEST))
+        assertEquals(listOf(evening, other, morning), tasks.forDisplay(SortOrder.LATEST))
     }
 
     @Test
     fun cyrillicSortIgnoresCaseAndUsesTimeForTies() {
         val earlier = evening.copy(id = 4, title = "встреча", minuteOfDay = 60)
         val apple = morning.copy(id = 5, title = "Яблоко")
-        val tasks = listOf(apple, evening, morning, earlier)
-        assertEquals(listOf(earlier, evening, morning, apple), tasks.orderedBy(SortOrder.NAME))
+        val tasks = listOf(earlier, morning, apple, evening)
+        assertEquals(listOf(earlier, evening, morning, apple), tasks.forDisplay(SortOrder.NAME))
     }
 
     @Test

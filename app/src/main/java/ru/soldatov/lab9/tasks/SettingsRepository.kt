@@ -5,33 +5,50 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 
-data class Settings(val day: LocalDate, val order: SortOrder)
+data class Settings(val day: LocalDate, val order: SortOrder, val today: LocalDate)
 
-class SettingsRepository(private val store: DataStore<Preferences>) {
+private fun calendarDays() = flow {
+    while (true) {
+        val now = ZonedDateTime.now()
+        val day = now.toLocalDate()
+        emit(day)
+        val midnight = day.plusDays(1).atStartOfDay(now.zone)
+        delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1L))
+    }
+}
+
+class SettingsRepository(
+    private val store: DataStore<Preferences>,
+    days: Flow<LocalDate> = calendarDays(),
+) {
     private val dateKey = longPreferencesKey("selected_day")
     private val orderKey = stringPreferencesKey("sort_order")
 
-    val settings: Flow<Settings> = store.data.map { preferences ->
-        val day = preferences[dateKey]?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
+    // До первого выбора даты список следует за календарём, после — за сохранённой датой.
+    val settings: Flow<Settings> = store.data.combine(days) { preferences, today ->
+        val day = preferences[dateKey]?.let { LocalDate.ofEpochDay(it) } ?: today
         val order = SortOrder.entries.find { it.name == preferences[orderKey] }
-        Settings(day, order ?: SortOrder.EARLIEST)
+        Settings(day, order ?: SortOrder.EARLIEST, today)
     }
 
     suspend fun select(day: LocalDate) {
         store.edit { it[dateKey] = day.toEpochDay() }
     }
 
-    // Каждое перелистывание отталкивается от результата предыдущей записи.
-    suspend fun step(offset: Int) {
+    // Первый шаг идёт от показанного дня, быстрые повторные нажатия — от последней записи.
+    suspend fun step(offset: Int, shown: Settings) {
         require(offset == 1 || offset == -1)
         store.edit { preferences ->
-            val today = LocalDate.now().toEpochDay()
-            val day = preferences[dateKey] ?: today
-            if (offset > 0 || day > today) preferences[dateKey] = day + offset
+            val day = preferences[dateKey] ?: shown.day.toEpochDay()
+            if (offset > 0 || day > shown.today.toEpochDay()) preferences[dateKey] = day + offset
         }
     }
 

@@ -38,7 +38,7 @@ class TasksViewModel(
     val agenda = reload.flatMapLatest {
         settings.settings.flatMapLatest { selected ->
             tasks.observeDay(selected.day.toEpochDay()).map { rows ->
-                Agenda(selected, rows.orderedBy(selected.order))
+                Agenda(selected, rows.forDisplay(selected.order))
             }
         }.flowOn(Dispatchers.Default).catch {
             error = "Не удалось загрузить список. Повторите попытку."
@@ -70,8 +70,11 @@ class TasksViewModel(
         settings.select(day)
     }
 
-    fun step(offset: Int) = write("Не удалось переключить день.", editingTask = false) {
-        settings.step(offset)
+    fun step(offset: Int) {
+        val shown = agenda.value?.settings ?: return
+        write("Не удалось переключить день.", editingTask = false) {
+            settings.step(offset, shown)
+        }
     }
 
     fun sortBy(order: SortOrder) = write("Не удалось сохранить сортировку.", editingTask = false) {

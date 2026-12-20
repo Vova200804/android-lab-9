@@ -21,14 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
-import java.time.Duration
 import java.time.LocalDate
-import java.time.ZonedDateTime
 import java.time.format.TextStyle
-import kotlinx.coroutines.delay
 
 @Composable
 fun AgendaScreen(
@@ -40,17 +34,7 @@ fun AgendaScreen(
     onCreate: () -> Unit,
 ) {
     val day = agenda.settings.day
-    val owner = LocalLifecycleOwner.current
-    val today by produceState(LocalDate.now(), owner) {
-        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                val now = ZonedDateTime.now()
-                value = now.toLocalDate()
-                val midnight = value.plusDays(1).atStartOfDay(now.zone)
-                delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1L))
-            }
-        }
-    }
+    val today = agenda.settings.today
     var picking by rememberSaveable { mutableStateOf(false) }
     if (picking) DateDialog(day, onSelect) { picking = false }
     Scaffold(
