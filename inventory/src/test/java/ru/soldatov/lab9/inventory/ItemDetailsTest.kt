@@ -1,5 +1,6 @@
 package ru.soldatov.lab9.inventory
 
+import java.util.Locale
 import org.junit.Assert.*
 import org.junit.Test
 import ru.soldatov.lab9.inventory.data.Item
@@ -16,6 +17,20 @@ class ItemDetailsTest {
         assertEquals(expected, draft.toItem())
         assertEquals(expected, draft.copy(price = "304.99").toItem())
         assertEquals(expected, expected.toItemDetails().toItem())
+    }
+
+    @Test
+    fun editsFractionalPriceWithArabicSeparatorAndDigits() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            val item = Item(4, "Книга", 12.35, 2)
+            assertEquals(item, item.toItemDetails().toItem())
+            assertEquals(item, draft.copy(price = "١٢٫٣٥", quantity = "٢").toItem())
+            assertNull(draft.copy(price = "١٢٫٣٥٦").toItem())
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test
