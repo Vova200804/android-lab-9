@@ -50,9 +50,9 @@ class TasksViewModel(
         reload.value++
     }
 
-    private fun write(message: String, operation: suspend () -> Unit) {
-        if (busy) return
-        busy = true
+    private fun write(message: String, editingTask: Boolean = true, operation: suspend () -> Unit) {
+        if (editingTask && busy) return
+        if (editingTask) busy = true
         viewModelScope.launch {
             try {
                 operation()
@@ -61,14 +61,20 @@ class TasksViewModel(
             } catch (_: Exception) {
                 error = message
             } finally {
-                busy = false
+                if (editingTask) busy = false
             }
         }
     }
 
-    fun select(day: LocalDate) = write("Не удалось сохранить дату.") { settings.select(day) }
+    fun select(day: LocalDate) = write("Не удалось сохранить дату.", editingTask = false) {
+        settings.select(day)
+    }
 
-    fun sortBy(order: SortOrder) = write("Не удалось сохранить сортировку.") {
+    fun step(offset: Int) = write("Не удалось переключить день.", editingTask = false) {
+        settings.step(offset)
+    }
+
+    fun sortBy(order: SortOrder) = write("Не удалось сохранить сортировку.", editingTask = false) {
         settings.sortBy(order)
     }
 

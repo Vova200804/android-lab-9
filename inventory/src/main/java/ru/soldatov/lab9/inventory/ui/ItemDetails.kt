@@ -1,8 +1,7 @@
 package ru.soldatov.lab9.inventory.ui
 
 import java.math.BigDecimal
-import java.text.NumberFormat
-import java.util.Locale
+import java.text.DecimalFormatSymbols
 import ru.soldatov.lab9.inventory.data.Item
 
 private val amount = Regex("""[0-9]+([.,][0-9]{1,2})?""")
@@ -37,10 +36,13 @@ data class ItemDetails(
 
 fun Item.toItemDetails() = ItemDetails(
     id, name,
-    BigDecimal.valueOf(price).stripTrailingZeros().toPlainString().replace('.', ','),
+    BigDecimal.valueOf(price).stripTrailingZeros().toPlainString()
+        .replace('.', DecimalFormatSymbols.getInstance().decimalSeparator),
     quantity.toString(),
 )
 
-fun Number.rubles(): String = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("ru-RU"))
-    .apply { minimumFractionDigits = 0 }
-    .format(this)
+data class ItemUiState(val itemDetails: ItemDetails = ItemDetails()) {
+    val isEntryValid get() = itemDetails.toItem() != null
+}
+
+fun Item.toItemUiState() = ItemUiState(toItemDetails())

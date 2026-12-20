@@ -71,7 +71,7 @@ private fun TasksApp(model: TasksViewModel) {
             details, model.busy, { model.changeDraft(details) }, model::delete, model::back
         )
         day != null -> AgendaScreen(
-            day, model::select, model::sortBy, model::open,
+            day, model::select, model::step, model::sortBy, model::open,
             onCreate = {
                 model.changeDraft(Task(epochDay = day.settings.day.toEpochDay(), minuteOfDay = 9 * 60))
             },

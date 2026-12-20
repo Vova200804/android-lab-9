@@ -23,6 +23,14 @@ class SettingsRepositoryTest {
             withRepository(file) {
                 assertEquals(SortOrder.EARLIEST, settings.first().order)
                 sortBy(SortOrder.NAME)
+                val today = LocalDate.now()
+                select(today)
+                step(-1)
+                assertEquals(today, settings.first().day)
+                coroutineScope { repeat(3) { launch { step(1) } } }
+                assertEquals(today.plusDays(3), settings.first().day)
+                step(-1)
+                assertEquals(today.plusDays(2), settings.first().day)
                 select(date)
             }
             withRepository(file) {

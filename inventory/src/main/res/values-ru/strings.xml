@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_item">Добавить товар</string>
+    <string name="edit_item">Изменить товар</string>
+    <string name="details">Сведения о товаре</string>
+    <string name="name">Название товара</string>
+    <string name="price">Цена товара</string>
+    <string name="quantity">Количество на складе</string>
+    <string name="stock">На складе %1$d шт.</string>
+    <string name="required">*обязательные поля</string>
+    <string name="save">Сохранить</string>
+    <string name="sell">Продать</string>
+    <string name="delete">Удалить</string>
+    <string name="yes">Да</string>
+    <string name="no">Нет</string>
+    <string name="back">Назад</string>
+    <string name="confirm">Удалить товар?</string>
+    <string name="confirm_text">Вы уверены, что хотите удалить товар?</string>
+    <string name="empty">Склад пуст. Нажмите +, чтобы добавить товар.</string>
+    <string name="error_list">Не удалось загрузить список.</string>
+    <string name="error_item">Товар не найден.</string>
+    <string name="error_write">Не удалось сохранить изменения. Повторите попытку.</string>
+    <string name="out_of_stock">Товара нет на складе.</string>
+    <string name="price_error">Укажите цену с точностью до копеек.</string>
+    <string name="quantity_error">Введите целое число от 0 до 2 147 483 647.</string>
+    <string name="ok">Понятно</string>
+</resources>

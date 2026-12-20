@@ -25,6 +25,16 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         store.edit { it[dateKey] = day.toEpochDay() }
     }
 
+    // Каждое перелистывание отталкивается от результата предыдущей записи.
+    suspend fun step(offset: Int) {
+        require(offset == 1 || offset == -1)
+        store.edit { preferences ->
+            val today = LocalDate.now().toEpochDay()
+            val day = preferences[dateKey] ?: today
+            if (offset > 0 || day > today) preferences[dateKey] = day + offset
+        }
+    }
+
     suspend fun sortBy(order: SortOrder) {
         store.edit { it[orderKey] = order.name }
     }

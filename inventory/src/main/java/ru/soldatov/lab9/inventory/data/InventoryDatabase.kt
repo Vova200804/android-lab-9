@@ -11,12 +11,18 @@ abstract class InventoryDatabase : RoomDatabase() {
 
     companion object {
         @Volatile
-        private var instance: InventoryDatabase? = null
+        private var Instance: InventoryDatabase? = null
 
-        fun getDatabase(context: Context): InventoryDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(
-                context.applicationContext, InventoryDatabase::class.java, "inventory.db"
-            ).build().also { instance = it }
+        fun getDatabase(context: Context): InventoryDatabase = Instance ?: synchronized(this) {
+            Instance ?: run {
+                val app = context.applicationContext
+                // При обновлении оставляем доступ к товарам из предыдущей версии приложения.
+                val legacy = app.getDatabasePath("inventory.db").exists()
+                val name = if (legacy) "inventory.db" else "item_database"
+                val builder = Room.databaseBuilder(app, InventoryDatabase::class.java, name)
+                if (!legacy) builder.fallbackToDestructiveMigration(dropAllTables = false)
+                builder.build().also { Instance = it }
+            }
         }
     }
 }

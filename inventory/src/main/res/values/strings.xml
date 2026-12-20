@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_item">Add Item</string>
+    <string name="edit_item">Edit Item</string>
+    <string name="details">Item Details</string>
+    <string name="name">Item Name</string>
+    <string name="price">Item Price</string>
+    <string name="quantity">Quantity in Stock</string>
+    <string name="stock">%1$d in stock</string>
+    <string name="required">*required fields</string>
+    <string name="save">Save</string>
+    <string name="sell">Sell</string>
+    <string name="delete">Delete</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="back">Back</string>
+    <string name="confirm">Delete item?</string>
+    <string name="confirm_text">Are you sure you want to delete this item?</string>
+    <string name="empty">No items in the inventory. Tap + to add an item.</string>
+    <string name="error_list">Could not load the inventory.</string>
+    <string name="error_item">Item not found.</string>
+    <string name="error_write">Could not save your changes. Try again.</string>
+    <string name="out_of_stock">This item is out of stock.</string>
+    <string name="price_error">Enter a price with up to two decimal places.</string>
+    <string name="quantity_error">Enter a whole number from 0 to 2,147,483,647.</string>
+    <string name="ok">OK</string>
+</resources>

@@ -21,19 +21,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.time.format.TextStyle
+import kotlinx.coroutines.delay
 
 @Composable
 fun AgendaScreen(
     agenda: Agenda,
     onSelect: (LocalDate) -> Unit,
+    onStep: (Int) -> Unit,
     onSort: (SortOrder) -> Unit,
     onOpen: (Task) -> Unit,
     onCreate: () -> Unit,
 ) {
     val day = agenda.settings.day
-    val today = LocalDate.now()
+    val owner = LocalLifecycleOwner.current
+    val today by produceState(LocalDate.now(), owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val now = ZonedDateTime.now()
+                value = now.toLocalDate()
+                val midnight = value.plusDays(1).atStartOfDay(now.zone)
+                delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1L))
+            }
+        }
+    }
     var picking by rememberSaveable { mutableStateOf(false) }
     if (picking) DateDialog(day, onSelect) { picking = false }
     Scaffold(
@@ -54,8 +71,8 @@ fun AgendaScreen(
                 detectHorizontalDragGestures(
                     onDragStart = { drag = 0f },
                     onDragEnd = {
-                        if (drag < -threshold) onSelect(day.plusDays(1))
-                        if (drag > threshold && day > today) onSelect(day.minusDays(1))
+                        if (drag < -threshold) onStep(1)
+                        if (drag > threshold && day > today) onStep(-1)
                     },
                 ) { _, delta -> drag += delta }
             },
@@ -78,7 +95,7 @@ fun AgendaScreen(
                     ) { Icon(Icons.Rounded.CalendarMonth, "Календарь") }
                 }
             }
-            item { DateStrip(day, today, onSelect) { picking = true } }
+            item { DateStrip(day, today, onSelect, onStep) { picking = true } }
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(countLabel(agenda.tasks.size), Modifier.weight(1f),
@@ -141,6 +158,7 @@ private fun DateStrip(
     day: LocalDate,
     today: LocalDate,
     onSelect: (LocalDate) -> Unit,
+    onStep: (Int) -> Unit,
     openCalendar: () -> Unit,
 ) {
     val palette = MaterialTheme.colorScheme
@@ -149,7 +167,7 @@ private fun DateStrip(
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
-                    onClick = { onSelect(day.minusDays(1)) },
+                    onClick = { onStep(-1) },
                     enabled = day > today,
                     colors = IconButtonDefaults.iconButtonColors(
                         contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = .35f)
@@ -159,7 +177,7 @@ private fun DateStrip(
                     Text(day.dateLabel(), fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                         color = Color.White)
                 }
-                IconButton(onClick = { onSelect(day.plusDays(1)) }) {
+                IconButton(onClick = { onStep(1) }) {
                     Icon(Icons.Rounded.ChevronRight, "Следующий день")
                 }
             }

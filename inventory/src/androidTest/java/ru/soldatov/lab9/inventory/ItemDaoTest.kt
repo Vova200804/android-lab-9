@@ -17,31 +17,42 @@ import ru.soldatov.lab9.inventory.data.ItemDao
 class ItemDaoTest {
     private lateinit var db: InventoryDatabase
     private lateinit var dao: ItemDao
+    private val item1 = Item(1, "Apples", 10.0, 20)
+    private val item2 = Item(2, "Bananas", 15.0, 97)
     private val pencil = Item(1, "Карандаш", 30.0, 5)
     private val album = Item(2, "Альбом", 129.90, 2)
 
     @Before
     fun open() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, InventoryDatabase::class.java).build()
+        db = Room.inMemoryDatabaseBuilder(context, InventoryDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
         dao = db.itemDao()
     }
 
     @After
     fun close() = db.close()
 
+    private suspend fun addOneItemToDb() { dao.insert(item1) }
+
+    private suspend fun addTwoItemsToDb() {
+        // Обратный порядок вставки проверяет ORDER BY name.
+        dao.insert(item2)
+        dao.insert(item1)
+    }
+
     @Test
     fun daoInsert_insertsItemIntoDB() = runBlocking {
-        dao.insert(pencil)
-        assertEquals(pencil, dao.getAllItems().first().single())
-        assertEquals(pencil, dao.getItem(1).first())
+        addOneItemToDb()
+        assertEquals(item1, dao.getAllItems().first().single())
+        assertEquals(item1, dao.getItem(1).first())
     }
 
     @Test
     fun daoGetAllItems_returnsAllItemsFromDB() = runBlocking {
-        dao.insert(pencil)
-        dao.insert(album)
-        assertEquals(listOf(album, pencil), dao.getAllItems().first())
+        addTwoItemsToDb()
+        assertEquals(listOf(item1, item2), dao.getAllItems().first())
     }
 
     @Test
