@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Inventory</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#4154A2</item>
+        <item name="android:windowBackground">#F5F6FB</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
